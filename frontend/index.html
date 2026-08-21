@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Smart Resume Screener</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; background:#0f1115; color:#e6e6e6; }
+  h1 { font-size: 1.4rem; }
+  section { background:#181b21; border:1px solid #2a2e37; border-radius:10px; padding:16px; margin-bottom:20px; }
+  label { display:block; margin-top:10px; font-size:.9rem; color:#aab; }
+  input, textarea, button { width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid #333; background:#0f1115; color:#eee; box-sizing:border-box; }
+  textarea { min-height:100px; }
+  button { background:#5b8cff; border:none; cursor:pointer; margin-top:12px; font-weight:600; }
+  button:hover { background:#457bff; }
+  .row { display:flex; gap:10px; }
+  .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid #2a2e37; font-size:.9rem; }
+  .score { font-weight:700; color:#7CFC9A; }
+</style>
+</head>
+<body>
+  <h1>Smart Resume Screener</h1>
+
+  <section>
+    <h3>1. Create Job Description</h3>
+    <label>Title</label>
+    <input id="jobTitle" placeholder="Backend Engineer" />
+    <label>Description</label>
+    <textarea id="jobDesc" placeholder="Paste the job description here..."></textarea>
+    <button onclick="createJob()">Create Job</button>
+    <div id="jobResult"></div>
+  </section>
+
+  <section>
+    <h3>2. Upload Resume</h3>
+    <input type="file" id="resumeFile" accept=".pdf,.txt" />
+    <button onclick="uploadResume()">Upload & Parse</button>
+    <div id="resumeResult"></div>
+  </section>
+
+  <section>
+    <h3>3. Run Match</h3>
+    <div class="row">
+      <div>
+        <label>Resume ID</label>
+        <input id="matchResumeId" type="number" />
+      </div>
+      <div>
+        <label>Job ID</label>
+        <input id="matchJobId" type="number" />
+      </div>
+    </div>
+    <button onclick="runMatch()">Score Match</button>
+    <div id="matchResult"></div>
+  </section>
+
+  <section>
+    <h3>4. Shortlist</h3>
+    <label>Job ID</label>
+    <input id="shortlistJobId" type="number" />
+    <button onclick="loadShortlist()">Load Shortlist</button>
+    <table id="shortlistTable">
+      <thead><tr><th>Filename</th><th>Score</th><th>Justification</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+<script>
+const API = "http://localhost:8000";
+
+async function createJob() {
+  const form = new FormData();
+  form.append("title", document.getElementById("jobTitle").value);
+  form.append("description", document.getElementById("jobDesc").value);
+  const res = await fetch(`${API}/jobs`, { method: "POST", body: form });
+  const data = await res.json();
+  document.getElementById("jobResult").innerText = `Created job #${data.id}`;
+}
+
+async function uploadResume() {
+  const fileInput = document.getElementById("resumeFile");
+  const form = new FormData();
+  form.append("file", fileInput.files[0]);
+  const res = await fetch(`${API}/resumes/upload`, { method: "POST", body: form });
+  const data = await res.json();
+  document.getElementById("resumeResult").innerText =
+    `Parsed resume #${data.id} — Skills: ${(data.skills || []).join(", ")}`;
+}
+
+async function runMatch() {
+  const form = new FormData();
+  form.append("resume_id", document.getElementById("matchResumeId").value);
+  form.append("job_id", document.getElementById("matchJobId").value);
+  const res = await fetch(`${API}/match`, { method: "POST", body: form });
+  const data = await res.json();
+  document.getElementById("matchResult").innerHTML =
+    `Score: <span class="score">${data.score}/10</span><br>${data.justification}`;
+}
+
+async function loadShortlist() {
+  const jobId = document.getElementById("shortlistJobId").value;
+  const res = await fetch(`${API}/jobs/${jobId}/shortlist`);
+  const data = await res.json();
+  const tbody = document.querySelector("#shortlistTable tbody");
+  tbody.innerHTML = "";
+  data.forEach(row => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${row.filename}</td><td class="score">${row.score}/10</td><td>${row.justification}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+</body>
+</html>
