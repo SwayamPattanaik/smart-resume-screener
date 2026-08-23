@@ -2,28 +2,27 @@
 Thin wrapper around the LLM provider so the rest of the app never talks
 to a vendor SDK directly. Swapping providers means editing only this file.
 
-Set OPENAI_API_KEY in your environment (or a .env file) before running.
-Get a key at https://platform.openai.com/api-keys
+Set GEMINI_API_KEY in your environment (or a .env file) before running.
+Get a free key at https://aistudio.google.com/app/apikey
 """
 import os
 import json
 from dotenv import load_dotenv
-from openai import OpenAI
+from google import genai
 
 load_dotenv()
 
-_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-MODEL = "gpt-4o-mini"  # cheap + fast, good enough for extraction/scoring tasks
+_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+MODEL = "gemini-3.6-flash"  # fast + free-tier friendly, good enough for extraction/scoring
 
 
 def call_llm(prompt: str, max_tokens: int = 1024) -> str:
     """Send a single-turn prompt to the LLM and return the text response."""
-    response = _client.chat.completions.create(
+    response = _client.models.generate_content(
         model=MODEL,
-        max_tokens=max_tokens,
-        messages=[{"role": "user", "content": prompt}],
+        contents=prompt,
     )
-    return response.choices[0].message.content
+    return response.text
 
 
 MATCH_PROMPT = """You are an expert technical recruiter. Compare the candidate's

@@ -1,8 +1,8 @@
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-sqlmodel==0.0.22
-pdfplumber==0.11.4
-python-multipart==0.0.9
-openai==1.51.0
-python-dotenv==1.0.1
-pydantic==2.9.2
+fastapi
+uvicorn[standard]
+sqlmodel
+pdfplumber
+python-multipart
+google-genai
+python-dotenv
+pydantic
