@@ -34,7 +34,7 @@ job description.
 - **Backend:** FastAPI (Python)
 - **Database:** SQLite via SQLModel (swap `DATABASE_URL` for Postgres in production)
 - **PDF parsing:** pdfplumber
-- **LLM:** Anthropic Claude API (`llm.py` is a thin wrapper — swap in OpenAI easily)
+- **LLM:** OpenAI API (`llm.py` is a thin wrapper — swap providers easily)
 - **Frontend:** Static HTML/JS dashboard (optional, talks to the API via `fetch`)
 
 ## LLM Prompts Used
@@ -67,7 +67,7 @@ python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
 # set your API key
-export ANTHROPIC_API_KEY=sk-ant-...
+export OPENAI_API_KEY=sk-...
 
 uvicorn main:app --reload --port 8000
 ```

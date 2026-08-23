@@ -2,27 +2,28 @@
 Thin wrapper around the LLM provider so the rest of the app never talks
 to a vendor SDK directly. Swapping providers means editing only this file.
 
-Set ANTHROPIC_API_KEY in your environment (or a .env file) before running.
+Set OPENAI_API_KEY in your environment (or a .env file) before running.
+Get a key at https://platform.openai.com/api-keys
 """
 import os
+import json
 from dotenv import load_dotenv
-import anthropic
+from openai import OpenAI
 
 load_dotenv()
 
-_client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
-MODEL = "claude-sonnet-4-6"
+_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+MODEL = "gpt-4o-mini"  # cheap + fast, good enough for extraction/scoring tasks
 
 
 def call_llm(prompt: str, max_tokens: int = 1024) -> str:
     """Send a single-turn prompt to the LLM and return the text response."""
-    response = _client.messages.create(
+    response = _client.chat.completions.create(
         model=MODEL,
         max_tokens=max_tokens,
         messages=[{"role": "user", "content": prompt}],
     )
-    parts = [block.text for block in response.content if block.type == "text"]
-    return "\n".join(parts)
+    return response.choices[0].message.content
 
 
 MATCH_PROMPT = """You are an expert technical recruiter. Compare the candidate's
@@ -63,7 +64,6 @@ def score_match(job_text: str, skills: list, experience: list, education: list) 
         cleaned = cleaned.strip("`")
         cleaned = cleaned.replace("json", "", 1).strip()
 
-    import json
     try:
         result = json.loads(cleaned)
         result["score"] = int(result.get("score", 0))
