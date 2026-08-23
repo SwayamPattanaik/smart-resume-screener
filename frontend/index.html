@@ -26,9 +26,15 @@
     <h3>1. Create Job Description</h3>
     <label>Title</label>
     <input id="jobTitle" placeholder="Backend Engineer" />
-    <label>Description</label>
+
+    <label>Description (paste text)</label>
     <textarea id="jobDesc" placeholder="Paste the job description here..."></textarea>
-    <button onclick="createJob()">Create Job</button>
+    <button onclick="createJob()">Create Job (from text)</button>
+
+    <label style="margin-top:16px;">— OR upload a file (PDF/txt) —</label>
+    <input type="file" id="jobFile" accept=".pdf,.txt" />
+    <button onclick="uploadJobFile()">Create Job (from file)</button>
+
     <div id="jobResult"></div>
   </section>
 
@@ -61,7 +67,7 @@
     <input id="shortlistJobId" type="number" />
     <button onclick="loadShortlist()">Load Shortlist</button>
     <table id="shortlistTable">
-      <thead><tr><th>Filename</th><th>Score</th><th>Justification</th></tr></thead>
+      <thead><tr><th>Filename</th><th>Score</th><th>Strength</th><th>Gap</th></tr></thead>
       <tbody></tbody>
     </table>
   </section>
@@ -76,6 +82,20 @@ async function createJob() {
   const res = await fetch(`${API}/jobs`, { method: "POST", body: form });
   const data = await res.json();
   document.getElementById("jobResult").innerText = `Created job #${data.id}`;
+}
+
+async function uploadJobFile() {
+  const fileInput = document.getElementById("jobFile");
+  if (!fileInput.files.length) {
+    document.getElementById("jobResult").innerText = "Please choose a file first.";
+    return;
+  }
+  const form = new FormData();
+  form.append("title", document.getElementById("jobTitle").value);
+  form.append("file", fileInput.files[0]);
+  const res = await fetch(`${API}/jobs/upload`, { method: "POST", body: form });
+  const data = await res.json();
+  document.getElementById("jobResult").innerText = `Created job #${data.id} (from file)`;
 }
 
 async function uploadResume() {
@@ -94,8 +114,13 @@ async function runMatch() {
   form.append("job_id", document.getElementById("matchJobId").value);
   const res = await fetch(`${API}/match`, { method: "POST", body: form });
   const data = await res.json();
-  document.getElementById("matchResult").innerHTML =
-    `Score: <span class="score">${data.score}/10</span><br>${data.justification}`;
+  document.getElementById("matchResult").innerHTML = `
+    <p>Score: <span class="score">${data.score}/10</span></p>
+    <table>
+      <thead><tr><th>Strength</th><th>Gap</th></tr></thead>
+      <tbody><tr><td>${data.strength}</td><td>${data.gap}</td></tr></tbody>
+    </table>
+  `;
 }
 
 async function loadShortlist() {
@@ -106,7 +131,7 @@ async function loadShortlist() {
   tbody.innerHTML = "";
   data.forEach(row => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${row.filename}</td><td class="score">${row.score}/10</td><td>${row.justification}</td>`;
+    tr.innerHTML = `<td>${row.filename}</td><td class="score">${row.score}/10</td><td>${row.strength}</td><td>${row.gap}</td>`;
     tbody.appendChild(tr);
   });
 }

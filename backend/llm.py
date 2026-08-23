@@ -31,7 +31,8 @@ resume data with the job description below and rate the fit on a scale of 1-10.
 Return ONLY valid JSON (no markdown fences, no commentary) with this exact shape:
 {{
   "score": <integer 1-10>,
-  "justification": "<2-4 sentence explanation citing specific overlaps and gaps>"
+  "strength": "<one short sentence naming a specific matching skill/experience from the resume and why it's relevant>",
+  "gap": "<one short sentence naming a specific missing requirement or weakness and why it matters for this role>"
 }}
 
 Job Description:
@@ -66,7 +67,9 @@ def score_match(job_text: str, skills: list, experience: list, education: list) 
     try:
         result = json.loads(cleaned)
         result["score"] = int(result.get("score", 0))
+        result.setdefault("strength", "Not specified")
+        result.setdefault("gap", "Not specified")
     except (json.JSONDecodeError, ValueError):
-        result = {"score": 0, "justification": "Could not parse LLM response."}
+        result = {"score": 0, "strength": "Could not parse", "gap": "Could not parse LLM response."}
 
     return result

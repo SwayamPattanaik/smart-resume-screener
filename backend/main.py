@@ -76,6 +76,26 @@ def create_job(title: str = Form(...), description: str = Form(...), session: Se
     return {"id": job.id, "title": job.title}
 
 
+@app.post("/jobs/upload")
+async def upload_job(title: str = Form(...), file: UploadFile = File(...), session: Session = Depends(get_session)):
+    """Create a job description from an uploaded PDF or text file instead of pasted text."""
+    contents = await file.read()
+
+    if file.filename.lower().endswith(".pdf"):
+        raw_text = extract_text_from_pdf(contents)
+    else:
+        raw_text = contents.decode("utf-8", errors="ignore")
+
+    if not raw_text.strip():
+        raise HTTPException(400, "Could not extract any text from the uploaded file.")
+
+    job = JobDescription(title=title, raw_text=raw_text)
+    session.add(job)
+    session.commit()
+    session.refresh(job)
+    return {"id": job.id, "title": job.title}
+
+
 @app.post("/match")
 def match_resume_to_job(resume_id: int = Form(...), job_id: int = Form(...), session: Session = Depends(get_session)):
     resume = session.get(Resume, resume_id)
@@ -94,7 +114,8 @@ def match_resume_to_job(resume_id: int = Form(...), job_id: int = Form(...), ses
         resume_id=resume.id,
         job_id=job.id,
         score=result["score"],
-        justification=result["justification"],
+        strength=result["strength"],
+        gap=result["gap"],
     )
     session.add(match)
     session.commit()
@@ -104,7 +125,8 @@ def match_resume_to_job(resume_id: int = Form(...), job_id: int = Form(...), ses
         "resume_id": resume.id,
         "job_id": job.id,
         "score": match.score,
-        "justification": match.justification,
+        "strength": match.strength,
+        "gap": match.gap,
     }
 
 
@@ -123,7 +145,8 @@ def get_shortlist(job_id: int, session: Session = Depends(get_session)):
             "resume_id": resume.id,
             "filename": resume.filename,
             "score": match.score,
-            "justification": match.justification,
+            "strength": match.strength,
+            "gap": match.gap,
         }
         for match, resume in rows
     ]

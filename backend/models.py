@@ -35,5 +35,6 @@ class MatchResult(SQLModel, table=True):
     resume_id: int = Field(foreign_key="resume.id")
     job_id: int = Field(foreign_key="jobdescription.id")
     score: int                 # 1-10
-    justification: str
+    strength: str = ""         # one specific matching skill/experience
+    gap: str = ""              # one specific missing requirement/weakness
     created_at: datetime = Field(default_factory=datetime.utcnow)
