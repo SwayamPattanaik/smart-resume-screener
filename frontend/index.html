@@ -4,19 +4,20 @@
 <meta charset="UTF-8" />
 <title>Smart Resume Screener</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; background:#0f1115; color:#e6e6e6; }
-  h1 { font-size: 1.4rem; }
-  section { background:#181b21; border:1px solid #2a2e37; border-radius:10px; padding:16px; margin-bottom:20px; }
-  label { display:block; margin-top:10px; font-size:.9rem; color:#aab; }
-  input, textarea, button { width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid #333; background:#0f1115; color:#eee; box-sizing:border-box; }
+  body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; background:#f7f8fa; color:#1a1d24; }
+  h1 { font-size: 1.4rem; color:#111; }
+  section { background:#ffffff; border:1px solid #e2e5ea; border-radius:10px; padding:16px; margin-bottom:20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  label { display:block; margin-top:10px; font-size:.9rem; color:#5a6270; }
+  input, textarea, button { width:100%; padding:8px; margin-top:4px; border-radius:6px; border:1px solid #d5d9e0; background:#fff; color:#1a1d24; box-sizing:border-box; }
   textarea { min-height:100px; }
-  button { background:#5b8cff; border:none; cursor:pointer; margin-top:12px; font-weight:600; }
-  button:hover { background:#457bff; }
+  button { background:#3462eb; border:none; cursor:pointer; margin-top:12px; font-weight:600; color:#fff; }
+  button:hover { background:#2850d0; }
   .row { display:flex; gap:10px; }
   .row > div { flex:1; }
   table { width:100%; border-collapse:collapse; margin-top:10px; }
-  th, td { text-align:left; padding:8px; border-bottom:1px solid #2a2e37; font-size:.9rem; }
-  .score { font-weight:700; color:#7CFC9A; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid #e2e5ea; font-size:.9rem; }
+  th { color:#5a6270; font-weight:600; }
+  .score { font-weight:700; color:#1a9e52; }
 </style>
 </head>
 <body>
@@ -25,7 +26,7 @@
   <section>
     <h3>1. Create Job Description</h3>
     <label>Title</label>
-    <input id="jobTitle" placeholder="Backend Engineer" />
+    <input id="jobTitle" placeholder="Engineer" />
 
     <label>Description (paste text)</label>
     <textarea id="jobDesc" placeholder="Paste the job description here..."></textarea>
