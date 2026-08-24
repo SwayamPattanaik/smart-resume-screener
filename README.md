@@ -34,7 +34,7 @@ job description.
 - **Backend:** FastAPI (Python)
 - **Database:** SQLite via SQLModel (swap `DATABASE_URL` for Postgres in production)
 - **PDF parsing:** pdfplumber
-- **LLM:** OpenAI API (`llm.py` is a thin wrapper — swap providers easily)
+- **LLM:** Google Gemini API (free tier via AI Studio; `llm.py` is a thin wrapper — swap providers easily)
 - **Frontend:** Static HTML/JS dashboard (optional, talks to the API via `fetch`)
 
 ## LLM Prompts Used
@@ -52,9 +52,12 @@ with the job description below and rate the fit on a scale of 1-10.
 Return ONLY valid JSON with this exact shape:
 {
   "score": <integer 1-10>,
-  "justification": "<2-4 sentence explanation citing specific overlaps and gaps>"
+  "strength": "<one specific matching skill/experience>",
+  "gap": "<one specific missing requirement or weakness>"
 }
 ```
+Strength and gap are returned as separate fields (not a combined paragraph) so the
+frontend can render them as distinct table columns for easy scanning across candidates.
 Both prompts force strict JSON output so responses can be parsed reliably
 without brittle string-matching, and both include a fallback path in code
 in case the model returns malformed JSON.
@@ -66,8 +69,8 @@ cd backend
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
-# set your API key
-export OPENAI_API_KEY=sk-...
+# set your API key (get a free one at https://aistudio.google.com/app/apikey)
+export GEMINI_API_KEY=AIza...
 
 uvicorn main:app --reload --port 8000
 ```
@@ -80,14 +83,16 @@ Then open `frontend/index.html` directly in your browser (it calls
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/resumes/upload` | Upload + parse a resume (PDF/txt) |
-| POST | `/jobs` | Create a job description |
+| POST | `/jobs` | Create a job description from pasted text |
+| POST | `/jobs/upload` | Create a job description from an uploaded PDF/txt file |
 | POST | `/match` | Score a resume against a job |
 | GET | `/jobs/{job_id}/shortlist` | Ranked candidates for a job |
 
 ## Deliverables Checklist
 - [x] GitHub repo with commit history
 - [x] README with architecture & LLM prompts
-- [ ] 2-3 min demo video (record after running locally)
+- [x] 2-3 min demo video: https://www.loom.com/share/dded6629bfe0431191d3e565799b235e
+
 
 ## Next Steps / Possible Extensions
 - Batch resume upload + async processing queue
