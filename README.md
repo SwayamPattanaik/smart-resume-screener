@@ -94,8 +94,4 @@ Then open `frontend/index.html` directly in your browser (it calls
 - [x] 2-3 min demo video: https://www.loom.com/share/dded6629bfe0431191d3e565799b235e
 
 
-## Next Steps / Possible Extensions
-- Batch resume upload + async processing queue
-- Auth (per-recruiter workspaces)
-- Configurable scoring weights (skills vs. experience vs. education)
-- Deploy backend (Render/Railway) + frontend (Vercel/Netlify) for the demo video
+
