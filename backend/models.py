@@ -7,10 +7,11 @@ Tables:
 - MatchResult: stores the LLM-generated match score + justification
               for a (resume, job) pair
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 from sqlmodel import SQLModel, Field
-
+def utcnow():
+    return datetime.now(timezone.utc)
 
 class Resume(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
@@ -19,7 +20,7 @@ class Resume(SQLModel, table=True):
     skills: str = ""          # JSON-encoded list[str]
     experience: str = ""      # JSON-encoded list[dict]
     education: str = ""       # JSON-encoded list[dict]
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utcnow)
 
 
 class JobDescription(SQLModel, table=True):
@@ -27,7 +28,7 @@ class JobDescription(SQLModel, table=True):
     title: str
     raw_text: str
     required_skills: str = ""  # JSON-encoded list[str]
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utcnow)
 
 
 class MatchResult(SQLModel, table=True):
@@ -37,4 +38,4 @@ class MatchResult(SQLModel, table=True):
     score: int                 # 1-10
     strength: str = ""         # one specific matching skill/experience
     gap: str = ""              # one specific missing requirement/weakness
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utcnow)
